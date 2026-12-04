@@ -1,735 +1,1297 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Program - Record Book</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Merriweather:wght@700&display=swap');
 
-<meta charset="UTF-8">
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    .serif-heading {
+      font-family: 'Merriweather', serif;
+    }
 
-<title> Java Record Book</title>
+    .code-font {
+      font-family: 'JetBrains Mono', monospace;
+    }
 
-<script src="https://cdn.tailwindcss.com"></script>
-
-<style>
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Merriweather:wght@700&display=swap');
-
-body {
-
-  font-family: 'Inter', sans-serif;
-
-  background-color: #f8fafc;
-
-  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-
-  background-size: 24px 24px;
-
-}
-
-.serif-heading { font-family: 'Merriweather', serif; }
-
-.code-font { font-family: 'JetBrains Mono', monospace; }
-
-</style>
-
+    /* Custom scrollbar for code & terminal */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
 </head>
-
 <body class="min-h-screen text-slate-800 flex flex-col">
 
-<main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
-
-<section id="home-view">
-
-<div class="text-center mb-10">
-
-<div class="inline-block px-3.5 py-1 mb-3 text-xs font-semibold uppercase text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-full">
-
-Object-Oriented Programming Laboratory
-
-</div>
-
-<h1 class="serif-heading text-4xl sm:text-5xl font-bold text-slate-900">
-
-Chinmay's Java Record Book
-
-</h1>
-
-<div class="w-24 h-1.5 bg-indigo-600 mx-auto mt-4 rounded-full"></div>
-
-<p class="text-slate-600 mt-4">
-
-Select any program below to view Java code, enter inputs and see output.
-
-</p>
-
-</div>
-
-<div id="program-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-
-</section>
-
-<section id="workspace-view" class="hidden">
-
-<div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-4 rounded-xl border">
-
-<button onclick="showHome()" class="px-4 py-2 bg-slate-100 rounded-lg">← Back to Programs</button>
-
-<div id="quick-pills" class="flex flex-wrap gap-2"></div>
-
-</div>
-
-<div class="bg-white rounded-xl border p-6 mb-6">
-
-<span id="ws-badge" class="px-3 py-1 text-xs bg-indigo-600 text-white rounded-md"></span>
-
-<span id="ws-topic" class="px-3 py-1 text-xs bg-slate-100 rounded-md"></span>
-
-<h2 id="ws-title" class="text-2xl font-bold mt-3"></h2>
-
-<p id="ws-aim" class="text-slate-600 mt-2"></p>
-
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-<div class="lg:col-span-7 bg-slate-900 rounded-xl overflow-hidden">
-
-<div class="flex justify-between items-center p-4 bg-slate-800 text-white">
-
-<span id="ws-filename" class="code-font text-sm"></span>
-
-<button onclick="copyJavaCode()" id="copy-btn" class="bg-slate-700 px-3 py-1 rounded">Copy Code</button>
-
-</div>
-
-<pre class="p-4 overflow-x-auto text-sm text-white code-font max-h-[560px]"><code id="ws-code"></code></pre>
-
-</div>
-
-<div class="lg:col-span-5 flex flex-col gap-6">
-
-<div class="bg-white rounded-xl border p-5">
-
-<h3 class="font-bold mb-4">Program Inputs</h3>
-
-<div id="ws-inputs" class="space-y-3"></div>
-
-<div class="mt-5 flex gap-3">
-
-<button onclick="runCurrentProgram()" class="flex-1 bg-emerald-600 text-white py-3 rounded-lg">▶ Run Program</button>
-
-<button onclick="clearOutput()" class="bg-slate-100 px-4 rounded-lg">Clear</button>
-
-</div>
-
-</div>
-
-<div class="bg-slate-950 rounded-xl overflow-hidden min-h-[250px]">
-
-<div class="p-3 bg-slate-900 text-emerald-400 flex justify-between">
-
-<span>Console Output</span>
-
-<span id="exec-status">Ready</span>
-
-</div>
-
-<pre id="ws-output" class="p-4 text-emerald-300 whitespace-pre-wrap code-font text-sm">Click Run Program...</pre>
-
-</div>
-
-</div>
-
-</div>
-
-</section>
-
-</main>
-
-<script>
-
-let activeThreadInterval = null;
-
-const programs = [
-
-{
-
-id:1,
-
-shortTitle:"2D Plane Points",
-
-title:"2D Plane Point Operations",
-
-topic:"Constructor Overloading",
-
-filename:"Point2DDemo.java",
-
-aim:"Develop a Java program to represent points in a 2D plane using constructor overloading, movement and addition.",
-
-code:`import java.util.Scanner;
+  <!-- Main Container -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- HOME VIEW: Main Heading + 9 Program Buttons -->
+    <section id="home-view" class="transition-all duration-200">
+      <div class="text-center mb-10 sm:mb-12">
+        <div class="inline-block px-3.5 py-1 mb-3 text-xs font-semibold tracking-wider uppercase text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-full">
+          Object-Oriented Programming Laboratory
+        </div>
+        <h1 class="serif-heading text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight capitalize">
+          Java Program
+        </h1>
+        <div class="w-24 h-1.5 bg-indigo-600 mx-auto mt-4 rounded-full"></div>
+        <p class="text-slate-600 mt-4 max-w-xl mx-auto text-sm sm:text-base">
+          Select any experiment below to inspect the complete Java source code, provide custom inputs, and execute the program output.
+        </p>
+      </div>
+
+      <!-- 9 Program Buttons Grid -->
+      <div id="program-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Buttons injected dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- WORKSPACE VIEW: Code Viewer + Interactive Input/Output Runner -->
+    <section id="workspace-view" class="hidden">
+      <!-- Top Navigation Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <button onclick="showHome()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to Programs
+        </button>
+
+        <!-- Quick Switcher Pills 1..9 -->
+        <div id="quick-pills" class="flex flex-wrap items-center gap-1.5">
+          <!-- Pills injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Program Header / Aim Card -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5 mb-2">
+          <span id="ws-badge" class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-indigo-600 text-white rounded-md">
+            Program 1
+          </span>
+          <span id="ws-topic" class="px-3 py-1 text-xs font-medium bg-slate-100 text-slate-700 rounded-md border border-slate-200">
+            Constructor Overloading
+          </span>
+        </div>
+        <h2 id="ws-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">
+          2D Plane Point Operations
+        </h2>
+        <p id="ws-aim" class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+          Aim description goes here.
+        </p>
+      </div>
+
+      <!-- Two-Column Workspace: Left = Java Source Code | Right = Input & Terminal Output -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Java Source Code -->
+        <div class="lg:col-span-7 flex flex-col bg-slate-900 rounded-xl border border-slate-800 shadow-lg overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-3 bg-slate-800/90 border-b border-slate-700">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span id="ws-filename" class="ml-2 text-xs font-medium text-slate-300 code-font">Point2DDemo.java</span>
+            </div>
+            <button onclick="copyJavaCode()" id="copy-btn" class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-200 bg-slate-700 hover:bg-slate-600 rounded-md transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy Code
+            </button>
+          </div>
+          <pre class="p-4 sm:p-5 overflow-x-auto text-xs sm:text-sm leading-relaxed text-slate-100 code-font flex-grow max-h-[560px]"><code id="ws-code"></code></pre>
+        </div>
+
+        <!-- Right Column: Input Form & Output Console -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+
+          <!-- Input Box -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Program Inputs
+              </h3>
+              <span class="text-xs text-slate-400">Standard Input (Scanner)</span>
+            </div>
+
+            <div id="ws-inputs" class="space-y-3.5">
+              <!-- Dynamic input fields rendered here -->
+            </div>
+
+            <div class="mt-5 flex items-center gap-3">
+              <button onclick="runCurrentProgram()" id="run-btn" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition cursor-pointer">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                </svg>
+                Run Program
+              </button>
+              <button onclick="clearOutput()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg transition">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Output Console Box -->
+          <div class="bg-slate-950 rounded-xl border border-slate-800 shadow-lg flex flex-col flex-grow overflow-hidden min-h-[250px]">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400 code-font">
+                Console Output
+              </span>
+              <span id="exec-status" class="text-xs text-slate-400 code-font">Ready</span>
+            </div>
+            <pre id="ws-output" class="p-4 text-xs sm:text-sm text-emerald-300 code-font whitespace-pre-wrap overflow-y-auto flex-grow leading-relaxed">Click "Run Program" to execute with your inputs...</pre>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Active timer reference for multi-threaded simulation (Program 7)
+    let activeThreadInterval = null;
+
+    // 9 Java Record Book Programs
+    const programs = [
+      {
+        id: 1,
+        shortTitle: "2D Plane Points",
+        title: "2D Plane Point Operations (Constructor Overloading)",
+        topic: "Constructor Overloading & Methods",
+        filename: "Point2DDemo.java",
+        aim: "Develop a Java program that represents points in a 2D plane. Use constructor overloading for initialization and provide methods to move a point, add two points, and display the coordinates.",
+        code: `import java.util.Scanner;
 
 class Point2D {
-
     private double x;
-
     private double y;
 
+    // Default constructor
     public Point2D() {
-
         this.x = 0.0;
-
         this.y = 0.0;
-
     }
 
+    // Parameterized constructor
     public Point2D(double x, double y) {
-
         this.x = x;
-
         this.y = y;
-
     }
 
+    // Copy constructor
     public Point2D(Point2D p) {
-
         this.x = p.x;
-
         this.y = p.y;
-
     }
 
+    // Method to move a point by (dx, dy)
     public void move(double dx, double dy) {
-
         this.x += dx;
-
         this.y += dy;
-
     }
 
+    // Method to add two points and return a new Point2D
     public Point2D add(Point2D other) {
-
         return new Point2D(this.x + other.x, this.y + other.y);
-
     }
 
+    // Display coordinates
     public void display(String label) {
-
         System.out.printf("%s: (%.2f, %.2f)%n", label, x, y);
-
     }
-
 }
 
 public class Point2DDemo {
-
     public static void main(String[] args) {
-
         Scanner sc = new Scanner(System.in);
 
         Point2D origin = new Point2D();
-
         origin.display("Default Constructor Origin");
 
         System.out.print("Enter Point 1 (x1 y1): ");
-
         Point2D p1 = new Point2D(sc.nextDouble(), sc.nextDouble());
 
         System.out.print("Enter Point 2 (x2 y2): ");
-
         Point2D p2 = new Point2D(sc.nextDouble(), sc.nextDouble());
 
         System.out.print("Enter offset to move Point 1 (dx dy): ");
-
         double dx = sc.nextDouble();
-
         double dy = sc.nextDouble();
 
         p1.display("Initial Point 1");
-
         p2.display("Initial Point 2");
 
         p1.move(dx, dy);
-
         p1.display("Point 1 after move");
 
         Point2D sumPoint = p1.add(p2);
-
         sumPoint.display("Sum of Moved Point 1 & Point 2");
 
         sc.close();
-
     }
-
 }`,
+        inputs: [
+          { id: "p1_x", label: "Point 1 - X Coordinate (x1)", type: "number", value: "3" },
+          { id: "p1_y", label: "Point 1 - Y Coordinate (y1)", type: "number", value: "4" },
+          { id: "p2_x", label: "Point 2 - X Coordinate (x2)", type: "number", value: "5" },
+          { id: "p2_y", label: "Point 2 - Y Coordinate (y2)", type: "number", value: "2" },
+          { id: "p1_dx", label: "Move Point 1 by dX", type: "number", value: "2" },
+          { id: "p1_dy", label: "Move Point 1 by dY", type: "number", value: "-1" }
+        ],
+        run: (vals) => {
+          const x1 = parseFloat(vals.p1_x) || 0;
+          const y1 = parseFloat(vals.p1_y) || 0;
+          const x2 = parseFloat(vals.p2_x) || 0;
+          const y2 = parseFloat(vals.p2_y) || 0;
+          const dx = parseFloat(vals.p1_dx) || 0;
+          const dy = parseFloat(vals.p1_dy) || 0;
 
-inputs:[
+          const mx = x1 + dx;
+          const my = y1 + dy;
+          const sx = mx + x2;
+          const sy = my + y2;
 
-{id:"p1_x",label:"Point 1 X",type:"number",value:"3"},
-
-{id:"p1_y",label:"Point 1 Y",type:"number",value:"4"},
-
-{id:"p2_x",label:"Point 2 X",type:"number",value:"5"},
-
-{id:"p2_y",label:"Point 2 Y",type:"number",value:"2"},
-
-{id:"p1_dx",label:"Move Point 1 by dX",type:"number",value:"2"},
-
-{id:"p1_dy",label:"Move Point 1 by dY",type:"number",value:"-1"}
-
-],
-
-run:v=>{
-
-let x=+v.p1_x||0,y=+v.p1_y||0;
-
-let a=+v.p2_x||0,b=+v.p2_y||0;
-
-let dx=+v.p1_dx||0,dy=+v.p1_dy||0;
-
-return `Default Constructor Origin: (0.00, 0.00)
-
-Initial Point 1: (${x.toFixed(2)}, ${y.toFixed(2)})
-
-Initial Point 2: (${a.toFixed(2)}, ${b.toFixed(2)})
-
-Point 1 after move: (${(x+dx).toFixed(2)}, ${(y+dy).toFixed(2)})
-
-Sum of Moved Point 1 & Point 2: (${(x+dx+a).toFixed(2)}, ${(y+dy+b).toFixed(2)})`;
-
-}
-
-},
-
-{
-
-id:2,
-
-shortTitle:"Employee Pay Slip",
-
-title:"Employee Inheritance & Pay Slip Generator",
-
-topic:"Hierarchical Inheritance",
-
-filename:"EmployeePayroll.java",
-
-aim:"Generate employee pay slips using inheritance for Assistant Professor, Associate Professor and Professor.",
-
-code:`import java.util.Scanner;
+          return [
+            `Default Constructor Origin: (0.00, 0.00)`,
+            `Initial Point 1: (${x1.toFixed(2)}, ${y1.toFixed(2)})`,
+            `Initial Point 2: (${x2.toFixed(2)}, ${y2.toFixed(2)})`,
+            `Point 1 after move(${dx}, ${dy}): (${mx.toFixed(2)}, ${my.toFixed(2)})`,
+            `Sum of Moved Point 1 & Point 2: (${sx.toFixed(2)}, ${sy.toFixed(2)})`
+          ].join("\n");
+        }
+      },
+      {
+        id: 2,
+        shortTitle: "Employee Pay Slip",
+        title: "Employee Inheritance & Pay Slip Generator",
+        topic: "Hierarchical Inheritance",
+        filename: "EmployeePayroll.java",
+        aim: "Develop a Java application with Employee class (Emp_name, Emp_id, Address, Mail_id, Mobile_no, Basic Pay). Inherit Assistant Professor (60% DA), Associate Professor (70% DA), and Professor (97% DA) to generate Gross and Net salary pay slips.",
+        code: `import java.util.Scanner;
 
 class Employee {
-
     String empName, empId, address, mailId, mobileNo;
-
     double basicPay;
 
-    public Employee(String empName, String empId, String address,
-
-                    String mailId, String mobileNo, double basicPay) {
-
+    public Employee(String empName, String empId, String address, String mailId, String mobileNo, double basicPay) {
         this.empName = empName;
-
         this.empId = empId;
-
         this.address = address;
-
         this.mailId = mailId;
-
         this.mobileNo = mobileNo;
-
         this.basicPay = basicPay;
-
     }
 
     public void printPaySlip(String designation, double daPercent) {
-
         double da = (daPercent / 100.0) * basicPay;
-
         double hra = 0.10 * basicPay;
-
         double pf = 0.12 * basicPay;
-
         double staffClub = 0.001 * basicPay;
 
         double grossSalary = basicPay + da + hra;
-
         double netSalary = grossSalary - (pf + staffClub);
 
-        System.out.println("EMPLOYEE PAY SLIP");
-
-        System.out.println("Employee ID: " + empId);
-
-        System.out.println("Name: " + empName);
-
-        System.out.println("Designation: " + designation);
-
-        System.out.println("Address: " + address);
-
-        System.out.println("Email: " + mailId);
-
-        System.out.println("Mobile: " + mobileNo);
-
-        System.out.printf("Basic Pay: Rs. %.2f%n", basicPay);
-
-        System.out.printf("DA: Rs. %.2f%n", da);
-
-        System.out.printf("HRA: Rs. %.2f%n", hra);
-
-        System.out.printf("PF: Rs. %.2f%n", pf);
-
-        System.out.printf("Staff Club: Rs. %.2f%n", staffClub);
-
-        System.out.printf("GROSS SALARY: Rs. %.2f%n", grossSalary);
-
-        System.out.printf("NET SALARY: Rs. %.2f%n", netSalary);
-
+        System.out.println("==========================================");
+        System.out.println("            EMPLOYEE PAY SLIP             ");
+        System.out.println("==========================================");
+        System.out.println("Employee ID   : " + empId);
+        System.out.println("Name          : " + empName);
+        System.out.println("Designation   : " + designation);
+        System.out.println("Address       : " + address);
+        System.out.println("Email         : " + mailId);
+        System.out.println("Mobile        : " + mobileNo);
+        System.out.println("------------------------------------------");
+        System.out.printf("Basic Pay (BP): Rs. %.2f%n", basicPay);
+        System.out.printf("DA (%.0f%%)      : Rs. %.2f%n", daPercent, da);
+        System.out.printf("HRA (10%%)     : Rs. %.2f%n", hra);
+        System.out.printf("PF (12%%)      : Rs. %.2f%n", pf);
+        System.out.printf("Staff Club    : Rs. %.2f%n", staffClub);
+        System.out.println("------------------------------------------");
+        System.out.printf("GROSS SALARY  : Rs. %.2f%n", grossSalary);
+        System.out.printf("NET SALARY    : Rs. %.2f%n", netSalary);
+        System.out.println("==========================================");
     }
-
 }
 
 class AssistantProfessor extends Employee {
-
-    AssistantProfessor(String n,String id,String a,String m,String mob,double bp) {
-
-        super(n,id,a,m,mob,bp);
-
+    public AssistantProfessor(String n, String id, String addr, String mail, String mob, double bp) {
+        super(n, id, addr, mail, mob, bp);
     }
-
-    void generatePaySlip() {
-
-        printPaySlip("Assistant Professor",60);
-
+    public void generatePaySlip() {
+        printPaySlip("Assistant Professor", 60.0);
     }
-
 }
 
 class AssociateProfessor extends Employee {
-
-    AssociateProfessor(String n,String id,String a,String m,String mob,double bp) {
-
-        super(n,id,a,m,mob,bp);
-
+    public AssociateProfessor(String n, String id, String addr, String mail, String mob, double bp) {
+        super(n, id, addr, mail, mob, bp);
     }
-
-    void generatePaySlip() {
-
-        printPaySlip("Associate Professor",70);
-
+    public void generatePaySlip() {
+        printPaySlip("Associate Professor", 70.0);
     }
-
 }
 
 class Professor extends Employee {
-
-    Professor(String n,String id,String a,String m,String mob,double bp) {
-
-        super(n,id,a,m,mob,bp);
-
+    public Professor(String n, String id, String addr, String mail, String mob, double bp) {
+        super(n, id, addr, mail, mob, bp);
     }
-
-    void generatePaySlip() {
-
-        printPaySlip("Professor",97);
-
+    public void generatePaySlip() {
+        printPaySlip("Professor", 97.0);
     }
-
 }
 
 public class EmployeePayroll {
-
     public static void main(String[] args) {
-
         Scanner sc = new Scanner(System.in);
-
-        System.out.print("Enter Name: ");
-
-        String name = sc.nextLine();
-
-        System.out.print("Enter ID: ");
-
-        String id = sc.nextLine();
-
-        System.out.print("Enter Address: ");
-
-        String addr = sc.nextLine();
-
-        System.out.print("Enter Mail ID: ");
-
-        String mail = sc.nextLine();
-
-        System.out.print("Enter Mobile No: ");
-
-        String mob = sc.nextLine();
-
-        System.out.print("Enter Basic Pay: ");
-
-        double bp = sc.nextDouble();
-
+        System.out.print("Enter Name: "); String name = sc.nextLine();
+        System.out.print("Enter ID: "); String id = sc.nextLine();
+        System.out.print("Enter Address: "); String addr = sc.nextLine();
+        System.out.print("Enter Mail ID: "); String mail = sc.nextLine();
+        System.out.print("Enter Mobile No: "); String mob = sc.nextLine();
+        System.out.print("Enter Basic Pay: "); double bp = sc.nextDouble();
         System.out.print("Role (1-Asst Prof, 2-Assoc Prof, 3-Prof): ");
-
         int choice = sc.nextInt();
 
-        if (choice == 1)
-
-            new AssistantProfessor(name,id,addr,mail,mob,bp).generatePaySlip();
-
-        else if (choice == 2)
-
-            new AssociateProfessor(name,id,addr,mail,mob,bp).generatePaySlip();
-
-        else
-
-            new Professor(name,id,addr,mail,mob,bp).generatePaySlip();
-
+        if (choice == 1) new AssistantProfessor(name, id, addr, mail, mob, bp).generatePaySlip();
+        else if (choice == 2) new AssociateProfessor(name, id, addr, mail, mob, bp).generatePaySlip();
+        else new Professor(name, id, addr, mail, mob, bp).generatePaySlip();
         sc.close();
-
     }
-
 }`,
+        inputs: [
+          {
+            id: "emp_role",
+            label: "Designation Subclass",
+            type: "select",
+            options: [
+              { value: "Professor", label: "Professor (DA: 97%)" },
+              { value: "Associate Professor", label: "Associate Professor (DA: 70%)" },
+              { value: "Assistant Professor", label: "Assistant Professor (DA: 60%)" }
+            ]
+          },
+          { id: "emp_name", label: "Employee Name", type: "text", value: "Dr. R. Sharma" },
+          { id: "emp_id", label: "Employee ID", type: "text", value: "EMP104" },
+          { id: "emp_addr", label: "Address", type: "text", value: "Mangalore, Karnataka" },
+          { id: "emp_mail", label: "Mail ID", type: "text", value: "rsharma@college.edu" },
+          { id: "emp_mob", label: "Mobile No", type: "text", value: "9876543210" },
+          { id: "emp_bp", label: "Basic Pay (Rs.)", type: "number", value: "80000" }
+        ],
+        run: (vals) => {
+          const role = vals.emp_role;
+          const daRate = role === "Professor" ? 97 : (role === "Associate Professor" ? 70 : 60);
+          const bp = parseFloat(vals.emp_bp) || 0;
+          const da = (daRate / 100) * bp;
+          const hra = 0.10 * bp;
+          const pf = 0.12 * bp;
+          const club = 0.001 * bp;
+          const gross = bp + da + hra;
+          const net = gross - (pf + club);
 
-inputs:[
-
-{id:"emp_name",label:"Employee Name",type:"text",value:"Chinmay"},
-
-{id:"emp_id",label:"Employee ID",type:"text",value:"EMP101"},
-
-{id:"emp_addr",label:"Address",type:"text",value:"Mangalore"},
-
-{id:"emp_mail",label:"Mail ID",type:"text",value:"employee@gmail.com"},
-
-{id:"emp_mob",label:"Mobile Number",type:"text",value:"9876543210"},
-
-{id:"emp_bp",label:"Basic Pay",type:"number",value:"50000"},
-
-{id:"emp_role",label:"Designation",type:"select",options:[
-
-{value:"Assistant Professor",label:"Assistant Professor"},
-
-{value:"Associate Professor",label:"Associate Professor"},
-
-{value:"Professor",label:"Professor"}
-
-]}
-
-],
-
-run:v=>{
-
-let bp=+v.emp_bp||0;
-
-let rate=v.emp_role==="Professor"?97:v.emp_role==="Associate Professor"?70:60;
-
-let da=bp*rate/100,hra=bp*.1,pf=bp*.12,club=bp*.001;
-
-let gross=bp+da+hra,net=gross-pf-club;
-
-return `EMPLOYEE PAY SLIP
-
-Employee ID: ${v.emp_id}
-
-Name: ${v.emp_name}
-
-Designation: ${v.emp_role}
-
-Address: ${v.emp_addr}
-
-Email: ${v.emp_mail}
-
-Mobile: ${v.emp_mob}
-
-Basic Pay: Rs. ${bp.toFixed(2)}
-
-DA (${rate}%): Rs. ${da.toFixed(2)}
-
-HRA (10%): Rs. ${hra.toFixed(2)}
-
-PF (12%): Rs. ${pf.toFixed(2)}
-
-Staff Club: Rs. ${club.toFixed(2)}
-
-GROSS SALARY: Rs. ${gross.toFixed(2)}
-
-NET SALARY: Rs. ${net.toFixed(2)}`;
-
-}
-
-},
-
-{
-
-id:3,
-
-shortTitle:"Abstract Shape Area",
-
-title:"Abstract Shape Area",
-
-topic:"Abstract Classes & Polymorphism",
-
-filename:"Main.java",
-
-aim:"Calculate the areas of Rectangle, Triangle and Circle using an abstract Shape class.",
-
-code:`import java.util.Scanner;
+          return [
+            `==========================================`,
+            `            EMPLOYEE PAY SLIP             `,
+            `==========================================`,
+            `Employee ID   : ${vals.emp_id}`,
+            `Name          : ${vals.emp_name}`,
+            `Designation   : ${role}`,
+            `Address       : ${vals.emp_addr}`,
+            `Email         : ${vals.emp_mail}`,
+            `Mobile        : ${vals.emp_mob}`,
+            `------------------------------------------`,
+            `Basic Pay (BP): Rs. ${bp.toFixed(2)}`,
+            `DA (${daRate}%)      : Rs. ${da.toFixed(2)}`,
+            `HRA (10%)     : Rs. ${hra.toFixed(2)}`,
+            `PF (12%)      : Rs. ${pf.toFixed(2)}`,
+            `Staff Club    : Rs. ${club.toFixed(2)}`,
+            `------------------------------------------`,
+            `GROSS SALARY  : Rs. ${gross.toFixed(2)}`,
+            `NET SALARY    : Rs. ${net.toFixed(2)}`,
+            `==========================================`
+          ].join("\n");
+        }
+      },
+      {
+        id: 3,
+        shortTitle: "Abstract Shape Area",
+        title: "Polymorphism Using Abstract Shape Class",
+        topic: "Abstract Classes & Polymorphism",
+        filename: "ShapePolymorphism.java",
+        aim: "Demonstrate runtime polymorphism by creating an abstract class Shape with two integer dimensions and an abstract method area(). Extend Rectangle, Triangle, and Circle from Shape to compute and print their respective areas.",
+        code: `import java.util.Scanner;
 
 abstract class Shape {
+    int dim1;
+    int dim2;
 
-    int a, b;
-
-    Shape(int a, int b) {
-
-        this.a = a;
-
-        this.b = b;
-
+    Shape(int dim1, int dim2) {
+        this.dim1 = dim1;
+        this.dim2 = dim2;
     }
 
-    abstract double area();
-
+    abstract void area();
 }
 
 class Rectangle extends Shape {
-
-    double result;
-
     Rectangle(int length, int breadth) {
-
         super(length, breadth);
-
     }
 
-    double area() {
-
-        result = a * b;
-
-        return result;
-
+    @Override
+    void area() {
+        System.out.println("Area of Rectangle (" + dim1 + " x " + dim2 + ") = " + (dim1 * dim2));
     }
-
 }
 
 class Triangle extends Shape {
-
-    double result;
-
-    Triangle(int height, int base) {
-
-        super(height, base);
-
+    Triangle(int base, int height) {
+        super(base, height);
     }
 
-    double area() {
-
-        result = 0.5 * a * b;
-
-        return result;
-
+    @Override
+    void area() {
+        double result = 0.5 * dim1 * dim2;
+        System.out.println("Area of Triangle (base=" + dim1 + ", height=" + dim2 + ") = " + result);
     }
-
 }
 
 class Circle extends Shape {
-
-    double result;
-
     Circle(int radius) {
-
         super(radius, 0);
-
     }
 
-    double area() {
-
-        return 3.14 * a * a;
-
+    @Override
+    void area() {
+        double result = Math.PI * dim1 * dim1;
+        System.out.printf("Area of Circle (radius=%d) = %.2f%n", dim1, result);
     }
-
 }
 
-public class Main {
-
+public class ShapePolymorphism {
     public static void main(String[] args) {
-
-        double x, y, z;
-
         Scanner sc = new Scanner(System.in);
 
-        System.out.println("Enter the length of rectangle:");
+        System.out.print("Enter Rectangle length and breadth: ");
+        Shape rect = new Rectangle(sc.nextInt(), sc.nextInt());
 
-        int length = sc.nextInt();
+        System.out.print("Enter Triangle base and height: ");
+        Shape tri = new Triangle(sc.nextInt(), sc.nextInt());
 
-        System.out.println("Enter the breadth of rectangle:");
+        System.out.print("Enter Circle radius: ");
+        Shape cir = new Circle(sc.nextInt());
 
-        int breadth = sc.nextInt();
-
-        Rectangle rect = new Rectangle(length, breadth);
-
-        System.out.println("Enter the height of triangle:");
-
-        int height = sc.nextInt();
-
-        System.out.println("Enter the base of triangle:");
-
-        int base = sc.nextInt();
-
-        Triangle tria = new Triangle(height, base);
-
-        System.out.println("Enter the radius of circle:");
-
-        int radius = sc.nextInt();
-
-        Circle cir = new Circle(radius);
-
-        x = rect.area();
-
-        System.out.println("Area of Rectangle: " + x);
-
-        y = tria.area();
-
-        System.out.println("Area of Triangle: " + y);
-
-        z = cir.area();
-
-        System.out.println("Area of Circle: " + z);
+        System.out.println("\\n--- Polymorphic Area Calculations ---");
+        rect.area();
+        tri.area();
+        cir.area();
 
         sc.close();
+    }
+}`,
+        inputs: [
+          { id: "r_len", label: "Rectangle Length (int)", type: "number", value: "10" },
+          { id: "r_brd", label: "Rectangle Breadth (int)", type: "number", value: "5" },
+          { id: "t_base", label: "Triangle Base (int)", type: "number", value: "8" },
+          { id: "t_hgt", label: "Triangle Height (int)", type: "number", value: "6" },
+          { id: "c_rad", label: "Circle Radius (int)", type: "number", value: "7" }
+        ],
+        run: (vals) => {
+          const l = parseInt(vals.r_len) || 0;
+          const b = parseInt(vals.r_brd) || 0;
+          const base = parseInt(vals.t_base) || 0;
+          const h = parseInt(vals.t_hgt) || 0;
+          const r = parseInt(vals.c_rad) || 0;
 
+          return [
+            `--- Polymorphic Area Calculations ---`,
+            `Area of Rectangle (${l} x ${b}) = ${l * b}`,
+            `Area of Triangle (base=${base}, height=${h}) = ${(0.5 * base * h).toFixed(2)}`,
+            `Area of Circle (radius=${r}) = ${(Math.PI * r * r).toFixed(2)}`
+          ].join("\n");
+        }
+      },
+      {
+        id: 4,
+        shortTitle: "Access Specifiers",
+        title: "Visibility & Accessibility of Four Access Specifiers",
+        topic: "Packages & Access Modifiers",
+        filename: "AccessSpecifierDemo.java",
+        aim: "Demonstrate the visibility and accessibility of user-defined methods using private, default, protected, and public access specifiers across the same class, same package, subclass in another package, and non-subclass in another package.",
+        code: `// File 1: pkg1/BaseClass.java
+package pkg1;
+
+public class BaseClass {
+    private void privateMethod() {
+        System.out.println("1. privateMethod()   -> Accessible ONLY inside BaseClass");
     }
 
-}`,
+    void defaultMethod() {
+        System.out.println("2. defaultMethod()   -> Accessible inside pkg1");
+    }
 
-inputs:[
+    protected void protectedMethod() {
+        System.out.println("3. protectedMethod() -> Accessible in pkg1 & subclasses outside pkg1");
+    }
 
-{id:"r_len",label:"Rectangle Length",type:"number",value:"10"},
+    public void publicMethod() {
+        System.out.println("4. publicMethod()    -> Accessible EVERYWHERE");
+    }
 
-{id:"r_brd",label:"Rectangle Breadth",type:"number",value:"5"},
-
-{id:"t_hgt",label:"Triangle Height",type:"number",value:"8"},
-
-{id:"t_base",label:"Triangle Base",type:"number",value:"6"},
-
-{id:"c_rad",label:"Circle Radius",type:"number",value:"7"}
-
-],
-
-run:v=>{
-
-let l=+v.r_len||0,b=+v.r_brd||0;
-
-let h=+v.t_hgt||0,base=+v.t_base||0,r=+v.c_rad||0;
-
-return `Area of Rectangle: ${l*b}
-
-Area of Triangle: ${0.5*h*base}
-
-Area of Circle: ${3.14*r*r}`;
-
+    public void testSameClass() {
+        privateMethod();
+        defaultMethod();
+        protectedMethod();
+        publicMethod();
+    }
 }
 
-},
+// File 2: pkg2/SubClassOtherPkg.java
+package pkg2;
+import pkg1.BaseClass;
 
-</script>
+public class SubClassOtherPkg extends BaseClass {
+    public void testAccess() {
+        // privateMethod();   // Compile-time Error!
+        // defaultMethod();   // Compile-time Error!
+        protectedMethod();    // Allowed via inheritance
+        publicMethod();       // Allowed
+    }
+}
 
+// File 3: pkg2/NonSubClassOtherPkg.java
+package pkg2;
+import pkg1.BaseClass;
+
+public class NonSubClassOtherPkg {
+    public void testAccess() {
+        BaseClass obj = new BaseClass();
+        // obj.privateMethod();   // Compile-time Error!
+        // obj.defaultMethod();   // Compile-time Error!
+        // obj.protectedMethod(); // Compile-time Error!
+        obj.publicMethod();       // Allowed
+    }
+}`,
+        inputs: [
+          {
+            id: "acc_context",
+            label: "Select Calling Context",
+            type: "select",
+            options: [
+              { value: "same_class", label: "1. Same Class (pkg1.BaseClass)" },
+              { value: "same_pkg", label: "2. Same Package Non-Subclass (pkg1.SamePkgClass)" },
+              { value: "diff_sub", label: "3. Different Package Subclass (pkg2.SubClassOtherPkg)" },
+              { value: "diff_nonsub", label: "4. Different Package Non-Subclass (pkg2.OtherClass)" }
+            ]
+          }
+        ],
+        run: (vals) => {
+          const ctx = vals.acc_context;
+          const matrix = {
+            same_class: [
+              "[Context: Same Class - pkg1.BaseClass]",
+              "✔ privateMethod()   -> ACCESSIBLE (Executed successfully)",
+              "✔ defaultMethod()   -> ACCESSIBLE (Executed successfully)",
+              "✔ protectedMethod() -> ACCESSIBLE (Executed successfully)",
+              "✔ publicMethod()    -> ACCESSIBLE (Executed successfully)"
+            ],
+            same_pkg: [
+              "[Context: Same Package Non-Subclass - pkg1.SamePkgClass]",
+              "✘ privateMethod()   -> COMPILE ERROR (has private access in BaseClass)",
+              "✔ defaultMethod()   -> ACCESSIBLE (Package-private access)",
+              "✔ protectedMethod() -> ACCESSIBLE (Same package access)",
+              "✔ publicMethod()    -> ACCESSIBLE (Public access)"
+            ],
+            diff_sub: [
+              "[Context: Different Package Subclass - pkg2.SubClassOtherPkg extends BaseClass]",
+              "✘ privateMethod()   -> COMPILE ERROR (has private access in BaseClass)",
+              "✘ defaultMethod()   -> COMPILE ERROR (not public in BaseClass; cannot be accessed from outside package)",
+              "✔ protectedMethod() -> ACCESSIBLE (Inherited in subclass)",
+              "✔ publicMethod()    -> ACCESSIBLE (Public access)"
+            ],
+            diff_nonsub: [
+              "[Context: Different Package Non-Subclass - pkg2.NonSubClassOtherPkg]",
+              "✘ privateMethod()   -> COMPILE ERROR (has private access in BaseClass)",
+              "✘ defaultMethod()   -> COMPILE ERROR (not public in BaseClass)",
+              "✘ protectedMethod() -> COMPILE ERROR (has protected access in BaseClass)",
+              "✔ publicMethod()    -> ACCESSIBLE (Public access)"
+            ]
+          };
+          return matrix[ctx].join("\n");
+        }
+      },
+      {
+        id: 5,
+        shortTitle: "Resizable Interface",
+        title: "Interface Implementation (Resizable Rectangle)",
+        topic: "Interfaces",
+        filename: "ResizableDemo.java",
+        aim: "Create an interface Resizable with methods resizeWidth(int width) and resizeHeight(int height) that allow an object to be resized. Create a class Rectangle that implements the Resizable interface and implements the resize methods.",
+        code: `import java.util.Scanner;
+
+interface Resizable {
+    void resizeWidth(int width);
+    void resizeHeight(int height);
+}
+
+class Rectangle implements Resizable {
+    private int width;
+    private int height;
+
+    public Rectangle(int width, int height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    public void resizeWidth(int width) {
+        this.width = width;
+        System.out.println("Width resized to: " + this.width);
+    }
+
+    @Override
+    public void resizeHeight(int height) {
+        this.height = height;
+        System.out.println("Height resized to: " + this.height);
+    }
+
+    public void displayDimensions() {
+        System.out.println("Rectangle Dimensions -> Width: " + width + ", Height: " + height + " | Area: " + (width * height));
+    }
+}
+
+public class ResizableDemo {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter initial width and height: ");
+        Rectangle rect = new Rectangle(sc.nextInt(), sc.nextInt());
+        rect.displayDimensions();
+
+        System.out.print("Enter new width: ");
+        int newW = sc.nextInt();
+        System.out.print("Enter new height: ");
+        int newH = sc.nextInt();
+
+        rect.resizeWidth(newW);
+        rect.resizeHeight(newH);
+        rect.displayDimensions();
+
+        sc.close();
+    }
+}`,
+        inputs: [
+          { id: "init_w", label: "Initial Width", type: "number", value: "20" },
+          { id: "init_h", label: "Initial Height", type: "number", value: "10" },
+          { id: "new_w", label: "New Resized Width", type: "number", value: "45" },
+          { id: "new_h", label: "New Resized Height", type: "number", value: "30" }
+        ],
+        run: (vals) => {
+          const iw = parseInt(vals.init_w) || 0;
+          const ih = parseInt(vals.init_h) || 0;
+          const nw = parseInt(vals.new_w) || 0;
+          const nh = parseInt(vals.new_h) || 0;
+
+          return [
+            `Initial State:`,
+            `Rectangle Dimensions -> Width: ${iw}, Height: ${ih} | Area: ${iw * ih}`,
+            ``,
+            `Calling Interface Methods:`,
+            `Width resized to: ${nw}`,
+            `Height resized to: ${nh}`,
+            ``,
+            `Updated State:`,
+            `Rectangle Dimensions -> Width: ${nw}, Height: ${nh} | Area: ${nw * nh}`
+          ].join("\n");
+        }
+      },
+      {
+        id: 6,
+        shortTitle: "Custom Exceptions",
+        title: "Job Application Age Validation (Custom Exceptions)",
+        topic: "Exception Handling (try, catch, throw, throws, finally)",
+        filename: "JobPortalExceptionDemo.java",
+        aim: "Accept Job applicant name, Role looking for, and Age. Throw user-defined exceptions TooEarlyToApply (if age < 18) or TooLateToApply (if age > 40), demonstrating try, catch, throw, throws, and finally.",
+        code: `import java.util.Scanner;
+
+class TooEarlyToApply extends Exception {
+    public TooEarlyToApply(String message) {
+        super(message);
+    }
+}
+
+class TooLateToApply extends Exception {
+    public TooLateToApply(String message) {
+        super(message);
+    }
+}
+
+public class JobPortalExceptionDemo {
+    static void validateApplication(String name, String role, int age)
+            throws TooEarlyToApply, TooLateToApply {
+        if (age < 18) {
+            throw new TooEarlyToApply("TooEarlyToApply: Applicant " + name + " is " + age + " yrs old (Minimum age is 18).");
+        } else if (age > 40) {
+            throw new TooLateToApply("TooLateToApply: Applicant " + name + " is " + age + " yrs old (Maximum age is 40).");
+        } else {
+            System.out.println("Application Accepted! " + name + " is eligible for the role of " + role + ".");
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter Applicant Name: ");
+        String name = sc.nextLine();
+        System.out.print("Enter Role Looking For: ");
+        String role = sc.nextLine();
+        System.out.print("Enter Applicant Age: ");
+        int age = sc.nextInt();
+
+        try {
+            validateApplication(name, role, age);
+        } catch (TooEarlyToApply | TooLateToApply e) {
+            System.out.println("Exception Caught -> " + e.getMessage());
+        } finally {
+            System.out.println("Finally Block Executed: Job portal session closed.");
+        }
+
+        sc.close();
+    }
+}`,
+        inputs: [
+          { id: "app_name", label: "Applicant Name", type: "text", value: "Ananya Rao" },
+          { id: "app_role", label: "Role Looking For", type: "text", value: "Software Engineer" },
+          { id: "app_age", label: "Applicant Age (Try <18, 18-40, or >40)", type: "number", value: "16" }
+        ],
+        run: (vals) => {
+          const name = vals.app_name || "Applicant";
+          const role = vals.app_role || "Developer";
+          const age = parseInt(vals.app_age);
+
+          let lines = [`Validating application for ${name} (Role: ${role}, Age: ${age})...`];
+          if (age < 18) {
+            lines.push(`Exception Caught -> TooEarlyToApply: Applicant ${name} is ${age} yrs old (Minimum age is 18).`);
+          } else if (age > 40) {
+            lines.push(`Exception Caught -> TooLateToApply: Applicant ${name} is ${age} yrs old (Maximum age is 40).`);
+          } else {
+            lines.push(`Application Accepted! ${name} is eligible for the role of ${role}.`);
+          }
+          lines.push(`Finally Block Executed: Job portal session closed.`);
+          return lines.join("\n");
+        }
+      },
+      {
+        id: 7,
+        shortTitle: "3-Thread Random",
+        title: "Multi-Threaded Random Number Square & Cube",
+        topic: "Multi-Threading",
+        filename: "MultiThreadRandom.java",
+        aim: "Implement a multi-threaded application with three threads: Thread 1 generates a random integer every 1 second; if even, Thread 2 computes and prints its square; if odd, Thread 3 computes and prints its cube.",
+        code: `import java.util.Random;
+
+class SquareThread extends Thread {
+    private int num;
+    SquareThread(int num) { this.num = num; }
+
+    @Override
+    public void run() {
+        System.out.println("[Thread-2 | EVEN] Square of " + num + " = " + (num * num));
+    }
+}
+
+class CubeThread extends Thread {
+    private int num;
+    CubeThread(int num) { this.num = num; }
+
+    @Override
+    public void run() {
+        System.out.println("[Thread-3 | ODD ] Cube of " + num + "   = " + (num * num * num));
+    }
+}
+
+class RandomGeneratorThread extends Thread {
+    private int count;
+    RandomGeneratorThread(int count) { this.count = count; }
+
+    @Override
+    public void run() {
+        Random rand = new Random();
+        for (int i = 1; i <= count; i++) {
+            int num = rand.nextInt(50) + 1;
+            System.out.println("\\n[Thread-1] Generated Random Integer (" + i + "): " + num);
+
+            if (num % 2 == 0) {
+                new SquareThread(num).start();
+            } else {
+                new CubeThread(num).start();
+            }
+
+            try {
+                Thread.sleep(1000); // Wait 1 second
+            } catch (InterruptedException e) {
+                System.out.println("Generator interrupted.");
+            }
+        }
+    }
+}
+
+public class MultiThreadRandom {
+    public static void main(String[] args) {
+        new RandomGeneratorThread(5).start();
+    }
+}`,
+        inputs: [
+          { id: "iter_count", label: "Number of 1-Second Cycles to Run", type: "number", value: "5" }
+        ],
+        run: (vals, outputEl, statusEl) => {
+          const totalCycles = Math.min(Math.max(parseInt(vals.iter_count) || 5, 1), 15);
+          let current = 0;
+
+          statusEl.textContent = "Running Threads (1s interval)...";
+          outputEl.textContent = `Starting RandomGeneratorThread for ${totalCycles} cycles...\n`;
+
+          const emitCycle = () => {
+            current++;
+            const num = Math.floor(Math.random() * 50) + 1;
+            let chunk = `\n[Thread-1] Generated Random Integer (${current}/${totalCycles}): ${num}\n`;
+            if (num % 2 === 0) {
+              chunk += `[Thread-2 | EVEN] Square of ${num} = ${num * num}\n`;
+            } else {
+              chunk += `[Thread-3 | ODD ] Cube of ${num}   = ${num * num * num}\n`;
+            }
+            outputEl.textContent += chunk;
+            outputEl.scrollTop = outputEl.scrollHeight;
+
+            if (current >= totalCycles) {
+              clearInterval(activeThreadInterval);
+              activeThreadInterval = null;
+              statusEl.textContent = "Completed";
+              outputEl.textContent += `\nAll ${totalCycles} thread cycles finished.`;
+            }
+          };
+
+          emitCycle();
+          if (totalCycles > 1) {
+            activeThreadInterval = setInterval(emitCycle, 1000);
+          } else {
+            statusEl.textContent = "Completed";
+          }
+          return null; // Handled asynchronously
+        }
+      },
+      {
+        id: 8,
+        shortTitle: "Producer Consumer",
+        title: "Producer-Consumer Inter-Thread Communication",
+        topic: "Synchronization (wait & notify)",
+        filename: "ProducerConsumerDemo.java",
+        aim: "Implement the classic Producer-Consumer problem using inter-thread communication (synchronized, wait(), and notify()) on a shared bounded buffer.",
+        code: `import java.util.LinkedList;
+
+class SharedBuffer {
+    private final LinkedList<Integer> buffer = new LinkedList<>();
+    private final int capacity;
+
+    public SharedBuffer(int capacity) {
+        this.capacity = capacity;
+    }
+
+    public synchronized void produce(int item) throws InterruptedException {
+        while (buffer.size() == capacity) {
+            System.out.println("Buffer FULL -> Producer waiting...");
+            wait();
+        }
+        buffer.add(item);
+        System.out.println("Producer produced: " + item + " | Buffer: " + buffer);
+        notify();
+    }
+
+    public synchronized int consume() throws InterruptedException {
+        while (buffer.isEmpty()) {
+            System.out.println("Buffer EMPTY -> Consumer waiting...");
+            wait();
+        }
+        int item = buffer.removeFirst();
+        System.out.println("Consumer consumed: " + item + " | Buffer: " + buffer);
+        notify();
+        return item;
+    }
+}
+
+public class ProducerConsumerDemo {
+    public static void main(String[] args) {
+        SharedBuffer shared = new SharedBuffer(3);
+
+        Thread producer = new Thread(() -> {
+            try {
+                for (int i = 1; i <= 5; i++) {
+                    shared.produce(i * 10);
+                    Thread.sleep(200);
+                }
+            } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        });
+
+        Thread consumer = new Thread(() -> {
+            try {
+                for (int i = 1; i <= 5; i++) {
+                    shared.consume();
+                    Thread.sleep(400);
+                }
+            } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        });
+
+        producer.start();
+        consumer.start();
+    }
+}`,
+        inputs: [
+          { id: "buf_cap", label: "Shared Buffer Capacity", type: "number", value: "3" },
+          { id: "total_items", label: "Total Items to Produce & Consume", type: "number", value: "5" }
+        ],
+        run: (vals) => {
+          const cap = Math.min(Math.max(parseInt(vals.buf_cap) || 3, 1), 10);
+          const total = Math.min(Math.max(parseInt(vals.total_items) || 5, 1), 15);
+          let buffer = [];
+          let produced = 0;
+          let consumed = 0;
+          let logs = [`Initialized SharedBuffer(capacity = ${cap})\n`];
+
+          while (consumed < total) {
+            // Producer fills up to capacity or remaining items
+            while (buffer.length < cap && produced < total) {
+              produced++;
+              const item = produced * 10;
+              buffer.push(item);
+              logs.push(`Producer produced: ${item} | Buffer: [${buffer.join(", ")}]`);
+            }
+            if (buffer.length === cap && produced < total) {
+              logs.push(`Buffer FULL (${cap}/${cap}) -> Producer calls wait()`);
+            }
+            // Consumer consumes one or more items and calls notify()
+            if (buffer.length > 0 && consumed < total) {
+              const item = buffer.shift();
+              consumed++;
+              logs.push(`Consumer consumed: ${item} | Buffer: [${buffer.join(", ")}] -> calls notify()`);
+            }
+          }
+          logs.push(`\nExecution Complete: All ${total} items produced and consumed safely.`);
+          return logs.join("\n");
+        }
+      },
+      {
+        id: 9,
+        shortTitle: "EB Bill File Handling",
+        title: "Electricity Bill Calculation Using File Handling",
+        topic: "File I/O (FileWriter, BufferedReader)",
+        filename: "ElectricityBillFileDemo.java",
+        aim: "Accept Consumer Number, Name, Previous & Current Month Reading, and Connection Type (Domestic/Commercial), write them to consumer_input.txt, read the file to compute the EB bill using tariff slabs, write the bill to bill_output.txt, and display its contents.",
+        code: `import java.io.*;
+import java.util.Scanner;
+
+public class ElectricityBillFileDemo {
+    static double calculateBill(int units, String type) {
+        double amount = 0;
+        if (type.equalsIgnoreCase("Domestic")) {
+            if (units <= 100) amount = units * 1.0;
+            else if (units <= 200) amount = 100 * 1.0 + (units - 100) * 2.5;
+            else if (units <= 500) amount = 100 * 1.0 + 100 * 2.5 + (units - 200) * 4.0;
+            else amount = 100 * 1.0 + 100 * 2.5 + 300 * 4.0 + (units - 500) * 6.0;
+        } else {
+            if (units <= 100) amount = units * 2.0;
+            else if (units <= 200) amount = 100 * 2.0 + (units - 100) * 4.5;
+            else if (units <= 500) amount = 100 * 2.0 + 100 * 4.5 + (units - 200) * 6.0;
+            else amount = 100 * 2.0 + 100 * 4.5 + 300 * 6.0 + (units - 500) * 7.0;
+        }
+        return amount;
+    }
+
+    public static void main(String[] args) throws IOException {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Consumer Number: "); String cNo = sc.nextLine();
+        System.out.print("Consumer Name  : "); String cName = sc.nextLine();
+        System.out.print("Prev Reading   : "); int prev = sc.nextInt();
+        System.out.print("Curr Reading   : "); int curr = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Type (Domestic/Commercial): "); String type = sc.nextLine();
+
+        // 1. Write consumer details to input file
+        try (PrintWriter pw = new PrintWriter(new FileWriter("consumer_input.txt"))) {
+            pw.println(cNo + "," + cName + "," + prev + "," + curr + "," + type);
+        }
+
+        // 2. Read from input file & compute bill
+        String[] data;
+        try (BufferedReader br = new BufferedReader(new FileReader("consumer_input.txt"))) {
+            data = br.readLine().split(",");
+        }
+
+        int units = Integer.parseInt(data[3]) - Integer.parseInt(data[2]);
+        double billAmount = calculateBill(units, data[4]);
+
+        // 3. Store calculated bill into output file
+        try (PrintWriter out = new PrintWriter(new FileWriter("bill_output.txt"))) {
+            out.println("========= ELECTRICITY BILL RECEIPT =========");
+            out.println("Consumer No   : " + data[0]);
+            out.println("Consumer Name : " + data[1]);
+            out.println("Connection    : " + data[4]);
+            out.println("Units Consumed: " + units + " kWh");
+            out.printf("Total Amount  : Rs. %.2f%n", billAmount);
+            out.println("============================================");
+        }
+
+        // 4. Display contents of bill_output.txt
+        try (BufferedReader reader = new BufferedReader(new FileReader("bill_output.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+        }
+        sc.close();
+    }
+}`,
+        inputs: [
+          { id: "eb_no", label: "Consumer Number", type: "text", value: "EB-2026-884" },
+          { id: "eb_name", label: "Consumer Name", type: "text", value: "Kiran Shetty" },
+          { id: "eb_prev", label: "Previous Month Reading (Units)", type: "number", value: "1200" },
+          { id: "eb_curr", label: "Current Month Reading (Units)", type: "number", value: "1460" },
+          {
+            id: "eb_type",
+            label: "Type of EB Connection",
+            type: "select",
+            options: [
+              { value: "Domestic", label: "Domestic" },
+              { value: "Commercial", label: "Commercial" }
+            ]
+          }
+        ],
+        run: (vals) => {
+          const cNo = vals.eb_no;
+          const cName = vals.eb_name;
+          const prev = parseInt(vals.eb_prev) || 0;
+          const curr = parseInt(vals.eb_curr) || 0;
+          const type = vals.eb_type;
+
+          if (curr < prev) {
+            return "Error: Current Month Reading cannot be less than Previous Month Reading.";
+          }
+
+          const units = curr - prev;
+          let amount = 0;
+
+          if (type === "Domestic") {
+            if (units <= 100) amount = units * 1.0;
+            else if (units <= 200) amount = 100 * 1.0 + (units - 100) * 2.5;
+            else if (units <= 500) amount = 100 * 1.0 + 100 * 2.5 + (units - 200) * 4.0;
+            else amount = 100 * 1.0 + 100 * 2.5 + 300 * 4.0 + (units - 500) * 6.0;
+          } else {
+            if (units <= 100) amount = units * 2.0;
+            else if (units <= 200) amount = 100 * 2.0 + (units - 100) * 4.5;
+            else if (units <= 500) amount = 100 * 2.0 + 100 * 4.5 + (units - 200) * 6.0;
+            else amount = 100 * 2.0 + 100 * 4.5 + 300 * 6.0 + (units - 500) * 7.0;
+          }
+
+          return [
+            `[Step 1] Wrote record to 'consumer_input.txt':`,
+            `         ${cNo},${cName},${prev},${curr},${type}`,
+            ``,
+            `[Step 2] Read 'consumer_input.txt' & wrote receipt to 'bill_output.txt'`,
+            ``,
+            `[Step 3] Displaying contents of 'bill_output.txt':`,
+            `========= ELECTRICITY BILL RECEIPT =========`,
+            `Consumer No   : ${cNo}`,
+            `Consumer Name : ${cName}`,
+            `Connection    : ${type}`,
+            `Prev Reading  : ${prev} units`,
+            `Curr Reading  : ${curr} units`,
+            `Units Consumed: ${units} units`,
+            `Total Amount  : Rs. ${amount.toFixed(2)}`,
+            `============================================`
+          ].join("\n");
+        }
+      }
+    ];
+
+    let currentProgramId = 1;
+
+    // Render 9 Program Buttons on Home Screen
+    function renderHomeButtons() {
+      const grid = document.getElementById("program-grid");
+      grid.innerHTML = programs.map(prog => `
+        <button onclick="openProgram(${prog.id})"
+          class="group text-left bg-white hover:bg-indigo-50/40 border border-slate-200 hover:border-indigo-400 rounded-xl p-5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-600 text-white font-bold text-sm group-hover:scale-105 transition-transform">
+                ${prog.id}
+              </span>
+              <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
+                ${prog.topic.split("&")[0].trim()}
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">
+              Program ${prog.id}: ${prog.shortTitle}
+            </h3>
+            <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+              ${prog.aim}
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-indigo-600">
+            <span>Open & Execute</span>
+            <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    // Stop any active background simulation
+    function stopRunningSimulation() {
+      if (activeThreadInterval) {
+        clearInterval(activeThreadInterval);
+        activeThreadInterval = null;
+      }
+    }
+
+    // Switch back to Main Page
+    function showHome() {
+      stopRunningSimulation();
+      document.getElementById("workspace-view").classList.add("hidden");
+      document.getElementById("home-view").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Open Specific Program (1 to 9)
+    function openProgram(id) {
+      stopRunningSimulation();
+      currentProgramId = id;
+      const prog = programs.find(p => p.id === id);
+      if (!prog) return;
+
+      // Update Header & Aim
+      document.getElementById("ws-badge").textContent = `Program ${prog.id}`;
+      document.getElementById("ws-topic").textContent = prog.topic;
+      document.getElementById("ws-title").textContent = prog.title;
+      document.getElementById("ws-aim").textContent = prog.aim;
+      document.getElementById("ws-filename").textContent = prog.filename;
+
+      // Render Code
+      document.getElementById("ws-code").textContent = prog.code;
+
+      // Render Quick Pills
+      const pillsContainer = document.getElementById("quick-pills");
+      pillsContainer.innerHTML = programs.map(p => `
+        <button onclick="openProgram(${p.id})"
+          class="w-8 h-8 rounded-lg text-xs font-bold transition cursor-pointer ${
+            p.id === id
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+          }">
+          ${p.id}
+        </button>
+      `).join("");
+
+      // Render Dynamic Input Controls
+      const inputsContainer = document.getElementById("ws-inputs");
+      inputsContainer.innerHTML = prog.inputs.map(inp => {
+        if (inp.type === "select") {
+          const opts = inp.options.map(o => `<option value="${o.value}">${o.label}</option>`).join("");
+          return `
+            <div>
+              <label for="${inp.id}" class="block text-xs font-semibold text-slate-700 mb-1">${inp.label}</label>
+              <select id="${inp.id}" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                ${opts}
+              </select>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label for="${inp.id}" class="block text-xs font-semibold text-slate-700 mb-1">${inp.label}</label>
+            <input id="${inp.id}" type="${inp.type}" value="${inp.value}"
+              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        `;
+      }).join("");
+
+      // Reset Output Terminal
+      document.getElementById("ws-output").textContent = 'Click "Run Program" to execute with your inputs...';
+      document.getElementById("exec-status").textContent = "Ready";
+
+      // Toggle Views
+      document.getElementById("home-view").classList.add("hidden");
+      document.getElementById("workspace-view").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Run Active Program
+    function runCurrentProgram() {
+      stopRunningSimulation();
+      const prog = programs.find(p => p.id === currentProgramId);
+      if (!prog) return;
+
+      const values = {};
+      prog.inputs.forEach(inp => {
+        const el = document.getElementById(inp.id);
+        values[inp.id] = el ? el.value : "";
+      });
+
+      const outputEl = document.getElementById("ws-output");
+      const statusEl = document.getElementById("exec-status");
+
+      const result = prog.run(values, outputEl, statusEl);
+      if (result !== null) {
+        outputEl.textContent = result;
+        statusEl.textContent = "Executed (Exit Code 0)";
+      }
+    }
+
+    // Clear Output Console
+    function clearOutput() {
+      stopRunningSimulation();
+      document.getElementById("ws-output").textContent = "";
+      document.getElementById("exec-status").textContent = "Cleared";
+    }
+
+    // Copy Java Code to Clipboard
+    function copyJavaCode() {
+      const codeText = document.getElementById("ws-code").textContent;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const btn = document.getElementById("copy-btn");
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = `<span class="text-emerald-400 font-semibold">Copied!</span>`;
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+        }, 1800);
+      });
+    }
+
+    // Initialize Page
+    renderHomeButtons();
+  </script>
 </body>
-
 </html>
